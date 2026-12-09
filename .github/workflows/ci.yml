@@ -7,6 +7,37 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: wispr_test
+          MYSQL_USER: wispr
+          MYSQL_PASSWORD: wispr
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: wispr
+          POSTGRES_PASSWORD: wispr
+          POSTGRES_DB: wispr_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd=pg_isready
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
     steps:
       - uses: actions/checkout@v4
 
@@ -14,7 +45,7 @@ jobs:
         with:
           php-version: '8.6'
           coverage: none
-          extensions: pdo_sqlite
+          extensions: pdo_sqlite, pdo_mysql, pdo_pgsql
 
       # The package has no dependency: PDO is enough, so there is nothing to
       # install and the suites run on a bare PHP.
@@ -23,3 +54,13 @@ jobs:
 
       - name: Worker
         run: php tests/worker.php
+
+      - name: The same claims on MySQL and PostgreSQL
+        env:
+          WISPR_TEST_MYSQL_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=wispr_test;charset=utf8mb4'
+          WISPR_TEST_MYSQL_USER: wispr
+          WISPR_TEST_MYSQL_PASSWORD: wispr
+          WISPR_TEST_PGSQL_DSN: 'pgsql:host=127.0.0.1;port=5432;dbname=wispr_test'
+          WISPR_TEST_PGSQL_USER: wispr
+          WISPR_TEST_PGSQL_PASSWORD: wispr
+        run: php tests/drivers.php
