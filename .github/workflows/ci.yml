@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.6'
+          coverage: none
+          extensions: pdo_sqlite
+
+      # The package has no dependency: PDO is enough, so there is nothing to
+      # install and the suites run on a bare PHP.
+      - name: Storage
+        run: php tests/storage.php
+
+      - name: Worker
+        run: php tests/worker.php

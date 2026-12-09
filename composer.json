@@ -1,0 +1,14 @@
+{
+    "name": "wispr/queue",
+    "description": "A small job queue for Wispr: store a job, pull it, run it, and survive a crash.",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.6"
+    },
+    "autoload": {
+        "psr-4": {
+            "Wispr\\Queue\\": "src/"
+        }
+    }
+}
